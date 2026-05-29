@@ -7,7 +7,7 @@
 ### 1. 下载源码并编译:
 ```
 cd ~/workspace/src/realflight_modules
-git clone https://github.com/DifferentialRobotics/faster-lio.git
+git clone https://gitee.com/DifferentialRobotics/faster-lio.git
 cd ~/workspace
 catkin_make
 ```
