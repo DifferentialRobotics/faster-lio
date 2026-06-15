@@ -12,9 +12,9 @@
         <rosparam file="$(find ekf)/launch/PX4_vio_drone.yaml" command="load" />
 
         <!-- initial pos offset before pub-->
-        <param name="offset_px" type="double" value="$(env INIT_X)"/> 
-        <param name="offset_py" type="double" value="$(env INIT_Y)"/> 
-        <param name="offset_pz" type="double" value="$(env INIT_Z)"/> 
+        <param name="offset_px" type="double" value="0.0"/> 
+        <param name="offset_py" type="double" value="0.0"/> 
+        <param name="offset_pz" type="double" value="0.0"/> 
         
         <!--body in IMU frame-->
         <param name="imu_trans_x" type="double" value="0.0"/> 
