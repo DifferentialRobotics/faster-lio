@@ -2,11 +2,11 @@
 
 	<!--user configure parameters for ros start-->
 	<arg name="lvx_file_path" default="livox_test.lvx"/>
-	<arg name="bd_list" default="47MDL6P0010009"/>    
-	<arg name="xfer_format" default="1"/> 		<!--0-Pointcloud2(PointXYZRTL), 1-customized pointcloud format-->
-	<arg name="multi_topic" default="0"/> 		<!--0-All LiDARs share the same topic, 1-One LiDAR one topic-->
-	<arg name="data_src" default="0"/> 			<!--0-lidar, others-Invalid data src-->
-	<arg name="publish_freq" default="10.0"/> 	<!--freqency of publish, 5.0, 10.0, 20.0, 50.0, etc.-->
+	<arg name="bd_list" default="100000000000000"/>
+	<arg name="xfer_format" default="1"/>
+	<arg name="multi_topic" default="0"/>
+	<arg name="data_src" default="0"/>
+	<arg name="publish_freq" default="10.0"/>
 	<arg name="output_type" default="0"/>
 	<arg name="rviz_enable" default="false"/>
 	<arg name="rosbag_enable" default="false"/>

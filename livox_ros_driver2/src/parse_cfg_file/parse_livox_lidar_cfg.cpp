@@ -23,7 +23,9 @@
 //
 
 #include "parse_livox_lidar_cfg.h"
+#include <cstdlib>
 #include <iostream>
+#include <string>
 
 namespace livox_ros {
 
@@ -71,8 +73,25 @@ bool LivoxLidarConfigParser::ParseUserConfigs(const rapidjson::Document &doc,
     UserLivoxLidarConfig user_config;
 
     // parse user configs
-    // user_config.handle = IpStringToNum(std::string(config["ip"].GetString()));
-    user_config.handle = IpStringToNum(std::string(std::getenv("LIDAR_IP")));
+    // 兼容现网部署：config 中写 "${LIDAR_IP}" 时，用环境变量 LIDAR_IP 替换。
+    // 上游驱动默认只接受固定的 IP 字符串，这里恢复 1.4.4 的本地行为。
+    std::string ip_str = config["ip"].GetString();
+    const char *lidar_ip_env = std::getenv("LIDAR_IP");
+    if (lidar_ip_env != nullptr && lidar_ip_env[0] != '\0') {
+      const std::string placeholder = "${LIDAR_IP}";
+      size_t pos = 0;
+      while ((pos = ip_str.find(placeholder, pos)) != std::string::npos) {
+        ip_str.replace(pos, placeholder.size(), lidar_ip_env);
+        pos += std::string(lidar_ip_env).size();
+      }
+    }
+    if (ip_str.find("${LIDAR_IP}") != std::string::npos) {
+      std::cerr << "[错误] 环境变量 LIDAR_IP 未设置，无法确定雷达 IP。"
+                << "请在 ~/.zshrc 中添加 export LIDAR_IP=<雷达IP> 后重新启动。"
+                << std::endl;
+      return false;
+    }
+    user_config.handle = IpStringToNum(ip_str);
     if (!config.HasMember("pcl_data_type")) {
       user_config.pcl_data_type = -1;
     } else {

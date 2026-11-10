@@ -13,7 +13,18 @@ catkin_make
 ```
 
 ### 2. 配置雷达IP:
-在 [MID360_config.json](livox_ros_driver2/config/MID360_config.json) 中修改 `host_net_info` 下的各ip为自己雷达的ip；修改`lidar_configs` 下的ip为机载电脑与雷达相连接网口的ip。
+本仓库沿用现网部署方式：
+- [MID360_config.json](livox_ros_driver2/config/MID360_config.json) 和
+  [MID360s_config.json](livox_ros_driver2/config/MID360s_config.json) 中
+  `host_net_info` 的 IP 为机载电脑网口 IP（默认 `192.168.2.50`）；
+- `lidar_configs` 中的 `ip` 写为 `${LIDAR_IP}`，启动时由环境变量替换为雷达实际 IP：
+```
+export LIDAR_IP=<雷达实际IP>
+```
+
+Mid-360 / Mid-360s 型号由启动脚本自动读取 `/etc/device_sn.xml` 判断；
+也可在 [mapping_mid360.launch](faster-lio/launch/mapping_mid360.launch) 中把
+`manual_override` 设为 `true` 并用 `lidar_model` 强制指定。详见仓库根目录 README。
 
 
 ### 3. 配置IMU与雷达外参
@@ -53,7 +64,9 @@ mapping:
 ### 4. 启动雷达驱动以及定位文件
 ```
 roslaunch mavros px4.launch #若使用飞控imu
-roslaunch faster_lio mapping_mid360.launch
+roslaunch faster_lio mapping_mid360.launch   # 直接启动默认 Mid-360
+# Mid-360s 或需要自动识别时，使用仓库根目录的启动脚本:
+# ./sh_files/run_lio.sh
 roslaunch ekf ekf_lidar.launch #将里程计数据频率提高为200Hz
 ```
 

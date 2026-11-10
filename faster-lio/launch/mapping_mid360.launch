@@ -1,7 +1,17 @@
 <launch>
+	<!-- ================= 雷达型号选择（人工开关，优先级最高） ================= -->
+	<!-- manual_override=false：自动读取 /etc/device_sn.xml 的 sku 判断型号     -->
+	<!-- manual_override=true ：强制使用 lidar_model，忽略 /etc/device_sn.xml   -->
+	<!-- lidar_model 可选值：mid360 / mid360s                                   -->
+	<arg name="manual_override" default="false"/>
+	<arg name="lidar_model" default="mid360"/>
+	<arg name="mid360_config"  default="$(find livox_ros_driver2)/config/MID360_config.json"/>
+	<arg name="mid360s_config" default="$(find livox_ros_driver2)/config/MID360s_config.json"/>
+	<!-- ======================================================================== -->
+
 	<!--user configure parameters for ros start-->
 	<arg name="lvx_file_path" default="livox_test.lvx"/>
-	<arg name="bd_list" default="$(env BD_LIST)"/>    
+	<arg name="bd_list" default="$(optenv BD_LIST 100000000000000)"/>
 	<arg name="xfer_format" default="1"/> 		<!--0-Pointcloud2(PointXYZRTL), 1-customized pointcloud format-->
 	<arg name="multi_topic" default="0"/> 		<!--0-All LiDARs share the same topic, 1-One LiDAR one topic-->
 	<arg name="data_src" default="0"/> 			<!--0-lidar, others-Invalid data src-->
@@ -22,7 +32,12 @@
 	<param name="output_data_type" value="$(arg output_type)"/>
 	<param name="cmdline_str" type="string" value="$(arg bd_list)"/>
 	<param name="cmdline_file_path" type="string" value="$(arg lvx_file_path)"/>
-	<param name="user_config_path" type="string" value="$(find livox_ros_driver2)/config/MID360_config.json"/>
+	<group if="$(eval arg('lidar_model') == 'mid360s')">
+		<param name="user_config_path" type="string" value="$(arg mid360s_config)"/>
+	</group>
+	<group unless="$(eval arg('lidar_model') == 'mid360s')">
+		<param name="user_config_path" type="string" value="$(arg mid360_config)"/>
+	</group>
 	<param name="frame_id" type="string" value="$(arg msg_frame_id)"/>
 	<param name="enable_lidar_bag" type="bool" value="$(arg lidar_bag)"/>
 	<param name="enable_imu_bag" type="bool" value="$(arg imu_bag)"/>
