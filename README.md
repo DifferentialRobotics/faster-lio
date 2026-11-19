@@ -22,7 +22,6 @@ catkin_make
 export LIDAR_IP=<雷达实际IP>
 ```
 
-Mid-360 / Mid-360s 型号由启动脚本自动读取 `/etc/device_sn.xml` 判断；
 也可在 [mapping_mid360.launch](faster-lio/launch/mapping_mid360.launch) 中把
 `manual_override` 设为 `true` 并用 `lidar_model` 强制指定。详见仓库根目录 README。
 

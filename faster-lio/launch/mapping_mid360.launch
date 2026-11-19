@@ -1,6 +1,7 @@
 <launch>
 	<!-- ================= 雷达型号选择（人工开关，优先级最高） ================= -->
-	<!-- manual_override=false：自动读取 /etc/device_sn.xml 的 sku 判断型号     -->
+	<!-- manual_override=false：按 device_sn.xml 的 encrypted_sn 第5-8位判断： -->
+	<!--   AB04 -> mid360s；AB03 -> 读 sku 的 Bit2；其它/缺失 -> mid360        -->
 	<!-- manual_override=true ：强制使用 lidar_model，忽略 /etc/device_sn.xml   -->
 	<!-- lidar_model 可选值：mid360 / mid360s                                   -->
 	<arg name="manual_override" default="false"/>
