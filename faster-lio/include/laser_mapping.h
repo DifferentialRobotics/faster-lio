@@ -87,6 +87,9 @@ class LaserMapping {
     void PrintState(const state_ikfom &s);
 
    private:
+    /// 从 ~/parameter.yaml 覆盖雷达/IMU 外参（文件不存在时保持 launch 配置值）
+    void ApplyParameterFileOverride();
+
     /// modules
     IVoxType::Options ivox_options_;
     std::shared_ptr<IVoxType> ivox_ = nullptr;                    // localmap in ivox

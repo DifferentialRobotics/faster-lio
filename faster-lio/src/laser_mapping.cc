@@ -1,5 +1,7 @@
 #include <tf/transform_broadcaster.h>
 #include <yaml-cpp/yaml.h>
+#include <cstdlib>
+#include <exception>
 #include <execution>
 #include <fstream>
 
@@ -96,6 +98,9 @@ bool LaserMapping::LoadParams(ros::NodeHandle &nh) {
     nh.param<std::vector<double>>("mapping/imu_body_T", imu_body_T_, std::vector<double>{0.0, 0.0, 0.0});
     nh.param<std::vector<double>>("mapping/imu_body_R", imu_body_R_, std::vector<double>{1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0});
 
+    // 可选: 从 NX 主目录 ~/parameter.yaml 覆盖外参
+    ApplyParameterFileOverride();
+
     nh.param<float>("ivox_grid_resolution", ivox_options_.resolution_, 0.2);
     nh.param<int>("ivox_nearby_type", ivox_nearby_type, 18);
 
@@ -159,6 +164,57 @@ bool LaserMapping::LoadParams(ros::NodeHandle &nh) {
     p_imu_->SetAccBiasCov(common::V3D(b_acc_cov, b_acc_cov, b_acc_cov));
 
     return true;
+}
+
+void LaserMapping::ApplyParameterFileOverride() {
+    // 路径: 优先 DIFF_NAV_PARAMETER_FILE (测试/排障)，否则 ~/parameter.yaml
+    std::string path;
+    const char *env_path = std::getenv("DIFF_NAV_PARAMETER_FILE");
+    if (env_path != nullptr && env_path[0] != '\0') {
+        path = env_path;
+    } else {
+        const char *home = std::getenv("HOME");
+        if (home == nullptr || home[0] == '\0') {
+            LOG(WARNING) << "HOME 未设置，无法读取 parameter.yaml，使用 launch 配置中的默认外参";
+            return;
+        }
+        path = std::string(home) + "/parameter.yaml";
+    }
+
+    std::ifstream fin(path);
+    if (!fin.good()) {
+        LOG(INFO) << "未找到 " << path << "，使用 mid360.yaml 默认外参";
+        return;
+    }
+    fin.close();
+
+    try {
+        YAML::Node yaml = YAML::LoadFile(path);
+        int loaded = 0;
+        auto load_vector = [&](const char *key, std::vector<double> &target, size_t expected) {
+            YAML::Node node = yaml[key];
+            if (!node) {
+                return;
+            }
+            std::vector<double> values = node.as<std::vector<double>>();
+            if (values.size() != expected) {
+                LOG(WARNING) << path << " 中 " << key << " 的维度为 " << values.size()
+                             << "，应为 " << expected << "，忽略该项";
+                return;
+            }
+            target.swap(values);
+            ++loaded;
+        };
+
+        load_vector("extrinsic_T", extrinT_, 3);
+        load_vector("extrinsic_R", extrinR_, 9);
+        load_vector("imu_body_T", imu_body_T_, 3);
+        load_vector("imu_body_R", imu_body_R_, 9);
+        LOG(INFO) << "已从 " << path << " 加载 " << loaded << " 项外参覆盖";
+    } catch (const std::exception &e) {
+        LOG(WARNING) << "解析 " << path << " 失败: " << e.what()
+                     << "，使用 mid360.yaml 默认外参";
+    }
 }
 
 bool LaserMapping::LoadParamsFromYAML(const std::string &yaml_file) {
