@@ -6,6 +6,7 @@
 	<!-- lidar_model 可选值：mid360 / mid360s                                   -->
 	<arg name="manual_override" default="false"/>
 	<arg name="lidar_model" default="mid360"/>
+	<arg name="config_file" default="$(find faster_lio)/config/mid360.yaml"/>
 	<arg name="mid360_config"  default="$(find livox_ros_driver2)/config/MID360_config.json"/>
 	<arg name="mid360s_config" default="$(find livox_ros_driver2)/config/MID360s_config.json"/>
 	<!-- ======================================================================== -->
@@ -49,7 +50,7 @@
 	
 	<!-- Launch file for Livox Mid360 LiDAR -->
 	<arg name="rviz" default="false" />
-	<rosparam command="load" file="$(find faster_lio)/config/mid360.yaml" />
+	<rosparam command="load" file="$(arg config_file)" />
 
 	<param name="runtime_pos_log_enable" type="bool" value="false" />
 	<node pkg="faster_lio" type="run_mapping_online" name="laserMapping" output="screen" />
